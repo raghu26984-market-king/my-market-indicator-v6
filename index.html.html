@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Market Indicator — Single Point Reference Dashboard</title>
+<style>
+:root{--bg:#09111f;--panel:#111c2e;--panel2:#152238;--line:#2a3a52;--text:#edf3fb;--muted:#91a4bd;--green:#36d399;--red:#fb7185;--amber:#fbbf24;--blue:#60a5fa}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#09111f,#101b2c 65%,#09111f);color:var(--text);font:14px/1.5 Inter,Segoe UI,Arial,sans-serif}
+header{padding:20px 28px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:12px;background:#17385a;display:grid;place-items:center;color:#7dd3fc;font-size:22px;font-weight:800}.brand h1{font-size:20px;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.top-actions,.tabs{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.pill{border:1px solid var(--line);padding:7px 10px;border-radius:999px;color:var(--muted);font-size:12px}.demo{color:var(--amber);border-color:#7c5a1b;background:#3a2b12}
+button,select,input{font:inherit;color:var(--text);background:#0d1727;border:1px solid var(--line);border-radius:9px;padding:9px 11px}button{cursor:pointer;background:#1d4ed8;border-color:#2563eb;font-weight:650}button.secondary{background:#17263a;border-color:#334760}button.tab{background:#17263a;border-color:#334760}button.tab.active{background:#1d4ed8;border-color:#2563eb}
+main{max-width:1480px;margin:auto;padding:22px 28px 36px}.notice{padding:11px 13px;border:1px solid #7c5a1b;background:#2c2416;color:#f7d98b;border-radius:10px;margin-bottom:16px}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.card{background:rgba(17,28,46,.96);border:1px solid var(--line);border-radius:15px;padding:16px;min-width:0}.metric-label{color:var(--muted);font-size:12px}.metric-value{font-size:23px;font-weight:750;margin:5px 0 1px}.sub{font-size:12px;color:var(--muted)}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:21px 0 11px}.section-head h2{font-size:16px;margin:0}.section-head p{color:var(--muted);font-size:12px;margin:3px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,.9fr);gap:13px}.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:12px;color:var(--muted)}.field input,.field select{width:100%}.wide{grid-column:1/-1}
+.levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:13px}.level{padding:11px;background:#0c1727;border:1px solid var(--line);border-radius:10px}.level span{display:block;color:var(--muted);font-size:11px}.level strong{display:block;font-size:17px;margin-top:3px}
+.option-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.option-card{border:1px solid var(--line);border-radius:13px;padding:14px;background:#0c1727}.option-card h3{margin:0 0 10px;font-size:15px}.ce{border-top:3px solid var(--green)}.pe{border-top:3px solid var(--red)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.kpi{padding:10px;background:#111d2e;border:1px solid var(--line);border-radius:9px}.kpi span{display:block;color:var(--muted);font-size:10px}.kpi b{display:block;font-size:16px;margin-top:2px}
+table{border-collapse:collapse;width:100%;min-width:820px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:500;font-size:12px}tbody tr:last-child td{border-bottom:0}.table-wrap{overflow:auto}
+.signal{display:inline-block;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:700}.buy{color:#6ee7b7;background:#0d382f}.sell{color:#fda4af;background:#431c2b}.wait{color:#fcd34d;background:#3a2d13}.positive{color:var(--green)}.negative{color:var(--red)}.neutral{color:var(--amber)}
+.formula{padding:12px;background:#0c1727;border:1px solid var(--line);border-radius:10px;margin-top:10px}.formula code{color:#cfe1ff;white-space:pre-wrap}.rule-list{display:grid;gap:0}.rule{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}.rule:last-child{border:0}.rule strong{font-size:13px}.rule span{color:var(--muted);font-size:12px;text-align:right}.footer{margin-top:25px;color:var(--muted);font-size:11px}
+.market-visuals{display:grid;grid-template-columns:1.45fr .8fr;gap:13px;margin:0 0 18px}
+.market-photo{position:relative;min-height:220px;border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#0c1727;background-size:cover;background-position:center}
+.market-photo.main{background-image:linear-gradient(90deg,rgba(9,17,31,.88),rgba(9,17,31,.18)),url('https://images.unsplash.com/photo-1768055104895-e6185762f2a9?auto=format&fit=crop&fm=jpg&q=75&w=1600')}
+.market-photo.small{background-image:linear-gradient(90deg,rgba(9,17,31,.72),rgba(9,17,31,.12)),url('https://images.unsplash.com/photo-1745270917449-c2e2c5806586?auto=format&fit=crop&fm=jpg&q=75&w=1200');min-height:220px}
+.market-photo-content{position:absolute;left:18px;bottom:17px;max-width:560px;text-shadow:0 2px 12px rgba(0,0,0,.55)}
+.market-photo-content h2{margin:0 0 5px;font-size:20px}.market-photo-content p{margin:0;color:#d7e2f2;font-size:12px}
+@media(max-width:1000px){.market-visuals{grid-template-columns:1fr}}
+
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.form-grid{grid-template-columns:repeat(2,1fr)}.levels{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){header{padding:16px}.grid,.form-grid,.option-grid,.kpis,.levels{grid-template-columns:1fr}main{padding:16px}.tabs{width:100%}}
+
+/* FIX: Hourly open/futures fields must always be directly editable */
+#hourlyOptions input,
+#hourlyOptions select,
+#hourlyOptions button,
+#hourlyOptions textarea,
+#options input,
+#options select,
+#options button,
+#options textarea {
+  pointer-events: auto !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  -webkit-appearance: auto !important;
+  appearance: auto !important;
+  position: relative !important;
+  z-index: 9999 !important;
+}
+#hourlySpotOpen, #hourlyFuturesOpen {
+  display: block !important;
+  width: 100% !important;
+  min-height: 42px !important;
+  padding: 10px 12px !important;
+  cursor: text !important;
+  background: #fff !important;
+  color: #111 !important;
+  border: 1px solid #9aa4b2 !important;
+}
+
+
+.greek-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.greek-card{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:14px;padding:14px}.greek-card h3{margin:0 0 10px;font-size:15px}.compact{grid-template-columns:repeat(3,minmax(0,1fr))}.badge{font-size:11px;padding:5px 9px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}.sensitivity{width:100%;border-collapse:collapse;font-size:13px}.sensitivity th,.sensitivity td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}.sensitivity th:first-child,.sensitivity td:first-child{text-align:left}.table-scroll{overflow:auto}
+@media(max-width:800px){.greek-grid{grid-template-columns:1fr}.compact{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+<style>
+#breakoutCalculator input,#breakoutCalculator select{pointer-events:auto;position:relative;z-index:5}
+#breakoutCalculator .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+#breakoutCalculator label{display:flex;flex-direction:column;gap:6px}
+#breakoutCalculator input,#breakoutCalculator select{padding:10px;border:1px solid #bbb;border-radius:8px;background:#fff;color:#111}
+#breakoutCalculator .results-grid>div{padding:12px;border:1px solid #ddd;border-radius:8px}
+#breakoutCalculator .results-grid div div{font-size:1.15rem;font-weight:700;margin-top:5px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">↗</div><div><h1>My Market Indicator</h1><p>Hourly reference levels · Intraday signals · Option calculation</p></div></div>
+  <div class="top-actions"><span class="pill demo">DEMO / CALCULATOR — NOT LIVE</span><span class="pill" id="clock">Local time</span></div>
+</header>
+
+<main>
+  <div class="notice"><strong>Prototype mode:</strong> this dashboard is a calculation tool. It does not connect to live quotes or a broker and does not provide a trading recommendation. Enter the hourly candle values and the relevant CE/PE Delta and IV values.</div>
+
+
+  <section class="market-visuals" aria-label="Market photos">
+    <div class="market-photo main">
+      <div class="market-photo-content">
+        <h2>Market View</h2>
+        <p>Trading charts and market data visual reference for the dashboard.</p>
+      </div>
+    </div>
+    <div class="market-photo small">
+      <div class="market-photo-content">
+        <h2>Market Trends</h2>
+        <p>Visual reference · calculation dashboard</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="tabs" style="margin-bottom:16px">
+    <button class="tab active" data-tab="dashboard">Dashboard</button>
+    <button class="tab" data-tab="options">Hourly Option Calculator</button>
+    <button class="tab" data-tab="formula">Formula / Rules</button>
+  </div>
+
+  <section id="dashboard" class="tab-panel active">
+<section class="card" id="connectionPreview" style="margin-bottom:16px;max-width:680px">
+<h2 style="margin:0 0 12px;font-size:18px">Live data connection</h2>
+<p style="color:var(--muted)">Connection interface preview. No requests are sent to a backend or broker, and credentials are not collected.</p>
+<div class="field"><label for="previewUrl">Backend API URL</label><input id="previewUrl" type="url" placeholder="http://localhost:8080" autocomplete="off"></div>
+<div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-top:14px"><div class="field"><label for="previewSymbol">Symbol</label><select id="previewSymbol"><option>NIFTY</option><option>BANKNIFTY</option><option>SENSEX</option></select></div><button type="button" disabled>Test Connection</button></div>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin:20px 0 14px"><button type="button" class="secondary" disabled>Refresh Market Data</button><button type="button" class="secondary" disabled>Disconnect</button></div>
+<div class="notice" role="status"><strong>Connection status:</strong> Not connected — preview only<br><strong>Price status:</strong> No backend data received<br><strong>Last update:</strong> —</div>
+<div style="display:flex;justify-content:space-between"><strong>Broker</strong><span style="color:var(--muted)">Not connected</span></div>
+</section>
+<style>#connectionPreview button:disabled{opacity:.55;cursor:not-allowed}#connectionPreview input{width:100%}</style>
+
+    <section class="grid">
+      <div class="card"><div class="metric-label">Hourly Spot Open</div><div class="metric-value" id="mSpotOpen">—</div><div class="sub">Open candle reference</div></div>
+      <div class="card"><div class="metric-label">Hourly Futures Open</div><div class="metric-value" id="mFutOpen">—</div><div class="sub">Futures reference</div></div>
+      <div class="card"><div class="metric-label">CE Strike</div><div class="metric-value" id="mCEStrike">—</div><div class="sub">Open − 800, rounded to nearest 50/100</div></div>
+      <div class="card"><div class="metric-label">PE Strike</div><div class="metric-value" id="mPEStrike">—</div><div class="sub">Open + 800, rounded to nearest 50/100</div></div>
+      <div class="card"><div class="metric-label">Future Difference</div><div class="metric-value" id="mFutDiff">—</div><div class="sub">Current futures − hourly open</div></div>
+    </section>
+
+    <div class="section-head"><div><h2>Hourly levels</h2><p>Calculated from the hourly spot open, matching the prototype's hourly rule structure.</p></div></div>
+    <section class="card">
+      <div class="levels">
+        <div class="level"><span>Hourly trigger upper (+0.15%)</span><strong id="dashHU">—</strong></div>
+        <div class="level"><span>Hourly trigger lower (−0.15%)</span><strong id="dashHD">—</strong></div>
+        <div class="level"><span>Hourly target upper (+0.45%)</span><strong id="dashTU">—</strong></div>
+        <div class="level"><span>Hourly target lower (−0.45%)</span><strong id="dashTD">—</strong></div>
+      </div>
+      <div class="levels">
+        <div class="level"><span>Intraday trigger upper (+0.30%)</span><strong id="dashIU">—</strong></div>
+        <div class="level"><span>Intraday trigger lower (−0.30%)</span><strong id="dashID">—</strong></div>
+        <div class="level"><span>Intraday target upper (+1.20%)</span><strong id="dashITU">—</strong></div>
+        <div class="level"><span>Intraday target lower (−1.20%)</span><strong id="dashITD">—</strong></div>
+      </div>
+    </section>
+
+    <div class="section-head"><div><h2>Current calculation</h2><p>Use the Hourly Option Calculator tab to enter Delta, IV and option premium values.</p></div><button id="goOptions">Open Option Calculator</button></div>
+    <section class="card">
+      <div class="kpis">
+        <div class="kpi"><span>CE Estimated Premium</span><b id="dashCE">—</b></div>
+        <div class="kpi"><span>PE Estimated Premium</span><b id="dashPE">—</b></div>
+        <div class="kpi"><span>CE Target 1</span><b id="dashCET1">—</b></div>
+        <div class="kpi"><span>PE Target 1</span><b id="dashPET1">—</b></div>
+      </div>
+    </section>
+  </section>
+
+  <section id="options" class="tab-panel">
+    <div class="section-head"><div><h2>Hourly Option Calculator</h2><p>CE/PE strikes are generated from the hourly open candle ± 800 points.</p></div><button id="calcBtn">Calculate</button></div>
+    <section class="card">
+      <div class="form-grid">
+        <div class="field"><label>Instrument</label><input id="instrument" value="NIFTY 50"></div>
+        <div class="field"><label>Hourly Spot Open / Open Candle</label><input id="spotOpen" type="number" step="any" value="23183.1"></div>
+        <div class="field"><label>Current Spot</label><input id="spotCurrent" type="number" step="any" value="23183.1"></div>
+        <div class="field"><label>Hourly Futures Open</label><input id="futOpen" type="number" step="any" value="23207.5"></div>
+        <div class="field"><label>Current Futures</label><input id="futCurrent" type="number" step="any" value="23207.5"></div>
+        <div class="field"><label>Strike Offset (points)</label><input id="offset" type="number" step="any" value="800"></div>
+        <div class="field"><label>Strike Tick / Rounding</label><select id="tick"><option value="50" selected>Nearest 50</option><option value="100">Nearest 100</option></select></div>
+        <div class="field"><label>CE Current Premium / Buying Price</label><input id="cePremium" type="number" step="any" value="378.691321"></div>
+        <div class="field"><label>PE Current Premium / Buying Price</label><input id="pePremium" type="number" step="any" value="928.660779"></div>
+        <div class="field"><label>IV Change (percentage points)</label><input id="ivChange" type="number" step="any" value="0"></div>
+      </div>
+    </section>
+
+    <div class="option-grid">
+      <section class="option-card ce">
+        <h3>CE — Call Option</h3>
+        <div class="form-grid">
+          <div class="field"><label>Delta</label><input id="ceDelta" type="number" step="0.001" value="0.50"></div>
+          <div class="field"><label>IV (%)</label><input id="ceIV" type="number" step="0.01" value="15"></div>
+          <div class="field"><label>Days to Expiry</label><input id="ceDays" type="number" step="0.1" value="30"></div>
+          <div class="field"><label>Risk-free Rate (%)</label><input id="ceRate" type="number" step="0.01" value="6"></div>
+        </div>
+        <div class="kpis" style="margin-top:12px">
+          <div class="kpi"><span>Strike</span><b id="ceStrike">—</b></div>
+          <div class="kpi"><span>Estimated Current</span><b id="ceEst">—</b></div>
+          <div class="kpi"><span>Target 1 (+15%)</span><b id="ceT1">—</b></div>
+          <div class="kpi"><span>Target 2 (+28.8%)</span><b id="ceT2">—</b></div>
+        </div>
+        <div class="formula"><code id="ceDetail">—</code></div>
+      </section>
+
+      <section class="option-card pe">
+        <h3>PE — Put Option</h3>
+        <div class="form-grid">
+          <div class="field"><label>Delta</label><input id="peDelta" type="number" step="0.001" value="-0.50"></div>
+          <div class="field"><label>IV (%)</label><input id="peIV" type="number" step="0.01" value="15"></div>
+          <div class="field"><label>Days to Expiry</label><input id="peDays" type="number" step="0.1" value="30"></div>
+          <div class="field"><label>Risk-free Rate (%)</label><input id="peRate" type="number" step="0.01" value="6"></div>
+        </div>
+        <div class="kpis" style="margin-top:12px">
+          <div class="kpi"><span>Strike</span><b id="peStrike">—</b></div>
+          <div class="kpi"><span>Estimated Current</span><b id="peEst">—</b></div>
+          <div class="kpi"><span>Target 1 (+15%)</span><b id="peT1">—</b></div>
+          <div class="kpi"><span>Target 2 (+28.8%)</span><b id="peT2">—</b></div>
+        </div>
+        <div class="formula"><code id="peDetail">—</code></div>
+      </section>
+    </div>
+
+
+    <section class="card greeks-panel" style="margin-top:16px">
+      <div class="section-head"><div><h2>Option Greeks & Sensitivity Engine</h2><p>Black-Scholes based Gamma, Vega, Theta, Rho and Delta, plus second-order hourly projection.</p></div><span class="badge">LIVE CALCULATION</span></div>
+      <div class="greek-grid">
+        <div class="greek-card"><h3>CE Greeks</h3><div class="kpis compact"><div class="kpi"><span>Delta</span><b id="ceGDelta">—</b></div><div class="kpi"><span>Gamma</span><b id="ceGGamma">—</b></div><div class="kpi"><span>Vega / 1 IV pt</span><b id="ceGVega">—</b></div><div class="kpi"><span>Theta / day</span><b id="ceGTheta">—</b></div><div class="kpi"><span>Rho / 1%</span><b id="ceGRho">—</b></div><div class="kpi"><span>IV from premium</span><b id="ceGIV">—</b></div></div></div>
+        <div class="greek-card"><h3>PE Greeks</h3><div class="kpis compact"><div class="kpi"><span>Delta</span><b id="peGDelta">—</b></div><div class="kpi"><span>Gamma</span><b id="peGGamma">—</b></div><div class="kpi"><span>Vega / 1 IV pt</span><b id="peGVega">—</b></div><div class="kpi"><span>Theta / day</span><b id="peGTheta">—</b></div><div class="kpi"><span>Rho / 1%</span><b id="peGRho">—</b></div><div class="kpi"><span>IV from premium</span><b id="peGIV">—</b></div></div></div>
+      </div>
+      <div class="section-head" style="margin-top:16px"><div><h3 style="margin:0">Second-order hourly projection</h3><p>Delta + Gamma + Vega + Theta. This is a mathematical estimate, not a trading signal.</p></div></div>
+      <div class="grid results-grid"><div><strong>CE projected premium</strong><div id="ceSecondOrder">—</div></div><div><strong>PE projected premium</strong><div id="peSecondOrder">—</div></div><div><strong>CE Greeks P&amp;L change</strong><div id="ceGreekChange">—</div></div><div><strong>PE Greeks P&amp;L change</strong><div id="peGreekChange">—</div></div></div>
+      <div class="sensitivity-wrap"><h3 style="font-size:14px;margin:16px 0 8px">Spot sensitivity</h3><div class="table-scroll"><table class="sensitivity"><thead><tr><th>Spot move</th><th>CE estimate</th><th>PE estimate</th></tr></thead><tbody id="spotSensitivity"></tbody></table></div></div>
+      <div class="sensitivity-wrap"><h3 style="font-size:14px;margin:16px 0 8px">IV sensitivity</h3><div class="table-scroll"><table class="sensitivity"><thead><tr><th>IV change</th><th>CE estimate</th><th>PE estimate</th></tr></thead><tbody id="ivSensitivity"></tbody></table></div></div>
+      <div class="notice" style="margin-top:12px;font-size:12px">Greeks are model outputs. Actual exchange-traded option prices can differ because of bid/ask spread, liquidity, discrete strikes, dividends, market microstructure and changing IV. Use the premium-based IV as a diagnostic, not as a guaranteed market IV.</div>
+    </section>
+
+    <div class="section-head"><div><h2>Underlying move / Delta-IV adjustment</h2><p>The option estimate uses the entered option premium as the base and adjusts it using Delta plus an IV sensitivity term.</p></div></div>
+    <section class="card">
+      <div class="kpis">
+        <div class="kpi"><span>Spot Move</span><b id="spotMove">—</b></div>
+        <div class="kpi"><span>Futures Difference</span><b id="futureMove">—</b></div>
+        <div class="kpi"><span>CE Delta Contribution</span><b id="ceDeltaContrib">—</b></div>
+        <div class="kpi"><span>PE Delta Contribution</span><b id="peDeltaContrib">—</b></div>
+      </div>
+      <div class="formula"><code>First-order estimate = base premium + (underlying move × Delta) + (Vega × IV change).
+Second-order hourly estimate = base + Delta×ΔS + ½×Gamma×(ΔS²) + Vega×ΔIV + Theta×Δt.
+Vega, Gamma, Theta and Rho are calculated from Black-Scholes using the entered IV, strike, expiry and risk-free rate.
+Reference targets remain +15% (Target 1) and +28.8% (Target 2) of the selected base premium.</code></div>
+    </section>
+  </section>
+
+  <section id="formula" class="tab-panel">
+    <div class="section-head"><div><h2>Formula / Rules</h2><p>Source-aligned rules plus the explicit option calculation used in this updated prototype.</p></div></div>
+    <section class="two">
+      <div class="card">
+        <h2 style="font-size:15px;margin:0 0 10px">Hourly rules</h2>
+        <div class="rule-list">
+          <div class="rule"><div><strong>CE Strike</strong><br><span>Hourly open candle − strike offset</span></div><span>Default −800</span></div>
+          <div class="rule"><div><strong>PE Strike</strong><br><span>Hourly open candle + strike offset</span></div><span>Default +800</span></div>
+          <div class="rule"><div><strong>Hourly trigger</strong><br><span>Compare with hourly reference</span></div><span>±0.15%</span></div>
+          <div class="rule"><div><strong>Hourly target</strong><br><span>Target from hourly reference</span></div><span>±0.45%</span></div>
+          <div class="rule"><div><strong>Intraday trigger</strong><br><span>Compare with intraday reference</span></div><span>±0.30%</span></div>
+          <div class="rule"><div><strong>Intraday target</strong><br><span>Target from intraday reference</span></div><span>±1.20%</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2 style="font-size:15px;margin:0 0 10px">Option formulation</h2>
+        <div class="formula"><code>1) CE raw strike = Hourly Spot Open − 800; final CE strike = nearest selected tick (50/100)
+2) PE raw strike = Hourly Spot Open + 800; final PE strike = nearest selected tick (50/100)
+3) Spot move = Current Spot − Hourly Spot Open
+4) Future difference = Current Futures − Hourly Futures Open
+5) Delta contribution = Spot move × option Delta
+6) Delta, Gamma, Vega, Theta and Rho are calculated from Black-Scholes.
+7) Vega is reported per 1 IV percentage point; Theta is reported per calendar day.
+8) Second-order estimate = Base + Delta×ΔS + ½×Gamma×(ΔS²) + Vega×ΔIV + Theta×Δt.
+9) Implied IV is solved numerically from the entered option premium.
+10) Target 1 = Base option premium × 1.15; Target 2 = Base option premium × 1.288.</code></div>
+        <div class="notice" style="margin-top:12px;font-size:12px">Delta and IV are option-specific inputs: enter CE values in the CE card and PE values in the PE card. The dashboard does not infer a Delta or IV from the index price.</div>
+      </div>
+    </section>
+  </section>
+
+  <div class="footer">My Market Indicator · Hourly option calculator prototype · No live market/broker connection · Calculation output is not financial advice.</div>
+
+<section id="breakoutCalculator" class="card" style="margin-top:20px">
+  <h2>Breakout / Breakdown Calculator</h2>
+  <p class="muted">Single reference for Stocks, Index, Commodities and Crypto. Enter the closing price and select a price band, or use Auto.</p>
+  <div class="grid">
+    <label>Market Type
+      <select id="marketType">
+        <option>Stocks</option><option>Index</option><option>Commodities</option><option>Crypto</option>
+      </select>
+    </label>
+    <label>Closing Price
+      <input id="closingPrice" type="number" step="any" placeholder="Enter closing price">
+    </label>
+    <label>Calculation Band
+      <select id="calcBand">
+        <option value="auto">Auto — based on closing price</option>
+        <option value="39_390">39 to below 390</option>
+        <option value="390_3900">390 to below 3,900</option>
+        <option value="3900_390000">3,900 to below 390,000</option>
+        <option value="390000_plus">390,000 and above — formula not defined</option>
+      </select>
+    </label>
+  </div>
+  <button type="button" id="calculateBreakout">Calculate Breakout / Breakdown</button>
+  <div id="rangeStatus" class="muted" style="margin-top:12px">Enter a closing price.</div>
+  <div class="grid results-grid" style="margin-top:14px">
+    <div><strong>Breakout Level 1</strong><div id="breakout1">—</div></div>
+    <div><strong>Breakout Level 2</strong><div id="breakout2">—</div></div>
+    <div><strong>Breakdown Level 1</strong><div id="breakdown1">—</div></div>
+    <div><strong>Breakdown Level 2</strong><div id="breakdown2">—</div></div>
+  </div>
+  <details style="margin-top:14px">
+    <summary><strong>Single Point of Reference — Hardcoded Rules</strong></summary>
+    <div class="rules-table" style="margin-top:10px">
+      <p><strong>39 to below 390:</strong> Breakout = Close + 9.75, Close + 39 · Breakdown = Close − 9.75, Close − 39.</p>
+      <p><strong>390 to below 3,900:</strong> Breakout = Close + 13, Close + 39 · Breakdown = Close − 13, Close − 39.</p>
+      <p><strong>3,900 to below 390,000:</strong> Breakout = Close + 78, Close + 390 · Breakdown = Close − 78, Close − 390.</p>
+      <p><strong>390,000 and above:</strong> Formula not supplied yet, so no values are invented.</p>
+      <p><strong>Below 39:</strong> Formula not supplied yet, so no values are invented.</p>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n).toLocaleString("en-IN",{maximumFractionDigits:4});
+function norm(v){return Number(v)||0}
+function normCdf(x){return 0.5*(1+erf(x/Math.sqrt(2)))}
+function erf(x){const s=x<0?-1:1; x=Math.abs(x); const a1=.254829592,a2=-.284496736,a3=1.421413741,a4=-1.453152027,a5=1.061405429,p=.3275911; const t=1/(1+p*x); return s*(1-(((((a5*t+a4)*t)+a3)*t+a2)*t+a1)*t*Math.exp(-x*x))}
+function normPdf(x){return Math.exp(-0.5*x*x)/Math.sqrt(2*Math.PI)}
+function roundToTick(value, tick){
+ const t = Number(tick)||50;
+ return Math.round(value/t)*t;
+}
+function bs(S,K,ivPct,days,ratePct,type){
+ const T=Math.max(days,0.01)/365, sigma=Math.max(ivPct,0.01)/100, r=ratePct/100;
+ const sqrtT=Math.sqrt(T), d1=(Math.log(S/K)+(r+0.5*sigma*sigma)*T)/(sigma*sqrtT), d2=d1-sigma*sqrtT, disc=Math.exp(-r*T);
+ const call=type==='CE', price=call?S*normCdf(d1)-K*disc*normCdf(d2):K*disc*normCdf(-d2)-S*normCdf(-d1);
+ const delta=call?normCdf(d1):normCdf(d1)-1;
+ const gamma=normPdf(d1)/(S*sigma*sqrtT);
+ const vegaPct=S*normPdf(d1)*sqrtT/100;
+ const thetaYear=call?(-(S*normPdf(d1)*sigma)/(2*sqrtT)-r*K*disc*normCdf(d2)):(-(S*normPdf(d1)*sigma)/(2*sqrtT)+r*K*disc*normCdf(-d2));
+ const thetaDay=thetaYear/365;
+ const rhoPct=call?K*T*disc*normCdf(d2)/100:-K*T*disc*normCdf(-d2)/100;
+ return {price,delta,gamma,vega:vegaPct,theta:thetaDay,rho:rhoPct,d1,d2,T};
+}
+function impliedVol(S,K,premium,days,rate,type){
+ if(!(S>0&&K>0&&premium>0&&days>0)) return NaN;
+ let lo=.0001,hi=5;
+ const intrinsic=type==='CE'?Math.max(0,S-K*Math.exp(-(rate/100)*(days/365))):Math.max(0,K*Math.exp(-(rate/100)*(days/365))-S);
+ if(premium<intrinsic-1e-8) return NaN;
+ for(let i=0;i<80;i++){const mid=(lo+hi)/2, x=bs(S,K,mid*100,days,rate,type); if(x.price>premium) hi=mid; else lo=mid;}
+ return ((lo+hi)/2)*100;
+}
+function projectGreek(base,g,S,move,ivChange,daysAhead){
+ const dt=Math.max(daysAhead,0)/365;
+ return Math.max(0,base + g.delta*move + .5*g.gamma*move*move + g.vega*ivChange + g.theta*daysAhead);
+}
+function updateDashboard(o){
+ $("mSpotOpen").textContent=fmt(o.spotOpen); $("mFutOpen").textContent=fmt(o.futOpen);
+ $("mCEStrike").textContent=fmt(o.ceStrike); $("mPEStrike").textContent=fmt(o.peStrike); $("mFutDiff").textContent=(o.futDiff>=0?"+":"")+fmt(o.futDiff);
+ $("dashHU").textContent=fmt(o.spotOpen*1.0015); $("dashHD").textContent=fmt(o.spotOpen*.9985);
+ $("dashTU").textContent=fmt(o.spotOpen*1.0045); $("dashTD").textContent=fmt(o.spotOpen*.9955);
+ $("dashIU").textContent=fmt(o.spotOpen*1.003); $("dashID").textContent=fmt(o.spotOpen*.997);
+ $("dashITU").textContent=fmt(o.spotOpen*1.012); $("dashITD").textContent=fmt(o.spotOpen*.988);
+ $("dashCE").textContent=fmt(o.ceEst); $("dashPE").textContent=fmt(o.peEst);
+ $("dashCET1").textContent=fmt(o.ceT1); $("dashPET1").textContent=fmt(o.peT1);
+}
+function calculate(){
+ const S=val("spotCurrent"), spotOpen=val("spotOpen"), futOpen=val("futOpen"), futCurrent=val("futCurrent");
+ const offset=val("offset")||800, ceBase=val("cePremium"), peBase=val("pePremium"), ivChg=val("ivChange"), tick=val("tick")||50;
+ if(!(S>0&&spotOpen>0&&futOpen>0&&futCurrent>0)){return}
+ const ceRawStrike=spotOpen-offset, peRawStrike=spotOpen+offset;
+ const ceStrike=roundToTick(ceRawStrike,tick), peStrike=roundToTick(peRawStrike,tick);
+ const spotMove=S-spotOpen, futDiff=futCurrent-futOpen;
+ const ceDeltaInput=val("ceDelta"), peDeltaInput=val("peDelta");
+ const ceIV=val("ceIV"), peIV=val("peIV"), ceDays=val("ceDays"), peDays=val("peDays"), ceRate=val("ceRate"), peRate=val("peRate");
+ const ceBS=bs(S,ceStrike,ceIV,ceDays,ceRate,"CE"), peBS=bs(S,peStrike,peIV,peDays,peRate,"PE");
+ const ceDeltaContrib=spotMove*ceDeltaInput, peDeltaContrib=spotMove*peDeltaInput;
+ const ceIVContrib=ceBS.vega*ivChg, peIVContrib=peBS.vega*ivChg;
+ const ceEst=Math.max(0,ceBase+ceDeltaContrib+ceIVContrib), peEst=Math.max(0,peBase+peDeltaContrib+peIVContrib);
+ const ceT1=ceBase*1.15, ceT2=ceBase*1.288, peT1=peBase*1.15, peT2=peBase*1.288;
+ const ceGreekBase=ceBase, peGreekBase=peBase;
+ const ceProj=projectGreek(ceGreekBase,ceBS,S,spotMove,ivChg,1/24), peProj=projectGreek(peGreekBase,peBS,S,spotMove,ivChg,1/24);
+ $("ceStrike").textContent=fmt(ceStrike); $("peStrike").textContent=fmt(peStrike);
+ $("ceEst").textContent=fmt(ceEst); $("peEst").textContent=fmt(peEst);
+ $("ceT1").textContent=fmt(ceT1); $("ceT2").textContent=fmt(ceT2); $("peT1").textContent=fmt(peT1); $("peT2").textContent=fmt(peT2);
+ $("spotMove").textContent=(spotMove>=0?"+":"")+fmt(spotMove); $("futureMove").textContent=(futDiff>=0?"+":"")+fmt(futDiff);
+ $("ceDeltaContrib").textContent=(ceDeltaContrib>=0?"+":"")+fmt(ceDeltaContrib); $("peDeltaContrib").textContent=(peDeltaContrib>=0?"+":"")+fmt(peDeltaContrib);
+ const ceIVImp=impliedVol(S,ceStrike,ceBase,ceDays,ceRate,"CE"), peIVImp=impliedVol(S,peStrike,peBase,peDays,peRate,"PE");
+ const set=(id,v)=>$(id).textContent=Number.isFinite(v)?fmt(v):"—";
+ set("ceGDelta",ceBS.delta); set("ceGGamma",ceBS.gamma); set("ceGVega",ceBS.vega); set("ceGTheta",ceBS.theta); set("ceGRho",ceBS.rho); set("ceGIV",ceIVImp);
+ set("peGDelta",peBS.delta); set("peGGamma",peBS.gamma); set("peGVega",peBS.vega); set("peGTheta",peBS.theta); set("peGRho",peBS.rho); set("peGIV",peIVImp);
+ set("ceSecondOrder",ceProj); set("peSecondOrder",peProj); set("ceGreekChange",ceProj-ceBase); set("peGreekChange",peProj-peBase);
+ $("ceDetail").textContent=`Raw strike ${fmt(ceRawStrike)} → rounded ${fmt(ceStrike)} · Input Delta ${ceDeltaInput.toFixed(3)} · Model Delta ${fmt(ceBS.delta)} · IV ${ceIV.toFixed(2)}% · Gamma ${fmt(ceBS.gamma)} · Vega ${fmt(ceBS.vega)}/IV pt · Theta ${fmt(ceBS.theta)}/day · theoretical BS premium ${fmt(ceBS.price)}.`;
+ $("peDetail").textContent=`Raw strike ${fmt(peRawStrike)} → rounded ${fmt(peStrike)} · Input Delta ${peDeltaInput.toFixed(3)} · Model Delta ${fmt(peBS.delta)} · IV ${peIV.toFixed(2)}% · Gamma ${fmt(peBS.gamma)} · Vega ${fmt(peBS.vega)}/IV pt · Theta ${fmt(peBS.theta)}/day · theoretical BS premium ${fmt(peBS.price)}.`;
+ const moves=[-200,-100,-50,0,50,100,200]; $("spotSensitivity").innerHTML=moves.map(m=>`<tr><td>${m>=0?"+":""}${fmt(m)}</td><td>${fmt(projectGreek(ceBase,ceBS,S,m,ivChg,1/24))}</td><td>${fmt(projectGreek(peBase,peBS,S,m,ivChg,1/24))}</td></tr>`).join("");
+ const ivs=[-2,-1,0,1,2]; $("ivSensitivity").innerHTML=ivs.map(v=>`<tr><td>${v>=0?"+":""}${v.toFixed(1)} pts</td><td>${fmt(projectGreek(ceBase,ceBS,S,spotMove,v,1/24))}</td><td>${fmt(projectGreek(peBase,peBS,S,spotMove,v,1/24))}</td></tr>`).join("");
+ updateDashboard({spotOpen,futOpen,ceStrike,peStrike,futDiff,ceEst,peEst,ceT1,peT1});
+}
+function val(id){return norm($(id).value)}
+function goOptions(){document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));document.querySelectorAll(".tab-panel").forEach(p=>p.classList.remove("active"));document.querySelector('[data-tab="options"]').classList.add("active");$("options").classList.add("active")}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".tab-panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active")}));
+$("goOptions").addEventListener("click",goOptions); $("calcBtn").addEventListener("click",calculate);
+["spotOpen","spotCurrent","futOpen","futCurrent","offset","tick","cePremium","pePremium","ivChange","ceDelta","ceIV","ceDays","ceRate","peDelta","peIV","peDays","peRate"].forEach(id=>$(id).addEventListener("change",calculate));
+function updateClock(){const n=new Date();$("clock").textContent=n.toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"medium"});}
+updateClock();setInterval(updateClock,1000);calculate();
+</script>
+
+<script>
+(function(){
+  function unlock(id){
+    const el=document.getElementById(id);
+    if(!el) return;
+    el.disabled=false;
+    el.readOnly=false;
+    el.removeAttribute('disabled');
+    el.removeAttribute('readonly');
+    ['mousedown','mouseup','click','focus','keydown'].forEach(ev=>{
+      el.addEventListener(ev,e=>{ e.stopPropagation(); }, true);
+    });
+  }
+  document.addEventListener('DOMContentLoaded',()=>{
+    unlock('hourlySpotOpen');
+    unlock('hourlyFuturesOpen');
+    const a=document.getElementById('hourlySpotOpen');
+    const b=document.getElementById('hourlyFuturesOpen');
+    [a,b].forEach(el=>{
+      if(!el) return;
+      el.addEventListener('input',()=>{
+        el.dispatchEvent(new Event('change',{bubbles:true}));
+      });
+    });
+  });
+})();
+</script>
+
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const rules = {
+    "39_390": {label:"39 to below 390", bo:[9.75,39], bd:[9.75,39]},
+    "390_3900": {label:"390 to below 3,900", bo:[13,39], bd:[13,39]},
+    "3900_390000": {label:"3,900 to below 390,000", bo:[78,390], bd:[78,390]}
+  };
+  function autoBand(c){
+    if(c >= 39 && c < 390) return "39_390";
+    if(c >= 390 && c < 3900) return "390_3900";
+    if(c >= 3900 && c < 390000) return "3900_390000";
+    return null;
+  }
+  function fmt(n){
+    return Number.isFinite(n) ? n.toLocaleString('en-IN',{maximumFractionDigits:4}) : '—';
+  }
+  function calc(){
+    const close = parseFloat($('closingPrice').value);
+    if(!Number.isFinite(close)){
+      $('rangeStatus').textContent='Enter a valid closing price.';
+      ['breakout1','breakout2','breakdown1','breakdown2'].forEach(id=>$(id).textContent='—');
+      return;
+    }
+    let band=$('calcBand').value;
+    if(band==='auto') band=autoBand(close);
+    if(!rules[band]){
+      $('rangeStatus').textContent = close < 39 ? 'Below 39: formula not supplied.' : '390,000 and above: formula not supplied.';
+      ['breakout1','breakout2','breakdown1','breakdown2'].forEach(id=>$(id).textContent='—');
+      return;
+    }
+    const r=rules[band];
+    $('rangeStatus').textContent = $('marketType').value+' · '+r.label;
+    $('breakout1').textContent=fmt(close+r.bo[0]);
+    $('breakout2').textContent=fmt(close+r.bo[1]);
+    $('breakdown1').textContent=fmt(close-r.bd[0]);
+    $('breakdown2').textContent=fmt(close-r.bd[1]);
+  }
+  $('calculateBreakout').addEventListener('click',calc);
+  $('closingPrice').addEventListener('change',function(){
+    if($('calcBand').value==='auto') calc();
+  });
+})();
+</script>
+</body>
+</html>
